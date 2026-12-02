@@ -28,8 +28,9 @@ class Detector(Node):
         self.lock_parameters = self.profile == "competition"
         self.declare_parameters("", list(DEFAULTS.items()))
         defaults = {p.name: p.value for p in self.get_parameters(list(PARAMETERS))}
-        if self.policy not in ("inline", "fifo") or depth < 1:
-            raise ValueError("Expected a positive subscription depth and inline or fifo.")
+        if self.policy not in ("inline", "fifo", "latest") or depth < 1:
+            raise ValueError("Expected a positive subscription depth and inline, fifo or latest.")
+        capacity = {"inline": 0, "fifo": 10, "latest": 1}[self.policy]
         self.get_logger().info(
             f"profile={self.profile} locked={self.lock_parameters} "
             f"Effective minimum_fill={defaults['minimum_fill']}")
@@ -43,11 +44,12 @@ class Detector(Node):
         self.stop = Event()
         self.worker = None
         if self.policy != "inline":
-            self.pending = Queue(maxsize=10)
+            self.pending = Queue(maxsize=capacity)
             self.worker = Thread(target=self.drain, name="detection-worker", daemon=True)
             self.worker.start()
         self.create_subscription(Image, "/camera/image_raw", self.receive, image_qos(depth))
-        self.get_logger().info(f"subscription_depth={depth} pending_policy={self.policy}")
+        self.get_logger().info(
+            f"subscription_depth={depth} pending_policy={self.policy} pending_capacity={capacity}")
 
     def validate(self, parameters):
         if self.lock_parameters and any(

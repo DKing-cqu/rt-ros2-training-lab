@@ -135,3 +135,23 @@ ros2 run ball_vision review_client "$PWD/assets/reference_bag" --start-frame 15 
 ```
 
 验收：无帧时 `success=False` 并提示先取消暂停；有帧时 `success=True` 并报告 `runs/snapshots/snapshot_<stamp>.png`（本次为第 79 帧，416×300，含绿色检测圈）。动作请求 30 帧终态 `SUCCEEDED`，`frames=30; detections=6`；取消用例终态 `CANCELED`，只统计已处理帧（本次 `frames=22; detections=0`）。
+
+### 任务四　预览实时性与复盘完整性
+
+检测器的 `pending_policy:=latest` 使用容量 1 的待处理槽，新帧到达时替换尚未开始的旧帧；`fifo` 保留最多 10 帧并按到达顺序处理。两组使用相同的 30 FPS、50 ms 处理延迟、订阅深度 1、Best Effort 和 100 ms 有效期：
+
+```bash
+python3 ros2_ws/scripts/benchmark.py assets/clip_a.mp4 runs/task04_a_fifo --policy fifo --valid-age-ms 100
+python3 ros2_ws/scripts/benchmark.py assets/clip_a.mp4 runs/task04_a_latest --policy latest --valid-age-ms 100
+python3 ros2_ws/scripts/benchmark.py assets/clip_b.mp4 runs/task04_b_latest --policy latest --valid-age-ms 100
+```
+
+| 片段 | 策略 | 处理/跳过 | 有效结果 | 帧龄 P95 | 原图入包/缺录 |
+| --- | --- | --- | --- | --- | --- |
+| A | fifo | 85/31 | 1/85 | 472.7 ms | 116/0 |
+| A | latest | 76/40 | 76/76 | 85.03 ms | 116/0 |
+| B | latest | 66/35 | 66/66 | 84.77 ms | 101/0 |
+
+选择 `latest`：实时预览的 100 ms 有效期内全部结果有效，P95 从 472.7 ms 降到 85.03 ms；代价是跳过更多帧，但原图仍完整入包，复盘完整性不受影响。片段 B 复验保持相同结论，`raw_missing=0`。
+
+暂停恢复用循环播放链路单独观察，暂停 2.003 s：暂停后约 88 ms 进入 `STALE`，约 489 ms 进入 `STREAM_LOST`；恢复后约 9 ms 收到新结果并回到 `NO_DETECTION`。源帧时间戳间隙 2.033 s。
