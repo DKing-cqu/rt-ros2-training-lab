@@ -94,3 +94,24 @@ python3 ros2_ws/scripts/compare_replay.py assets/reference_bag runs/replay_resul
 ```
 
 验收结果：116 条原图与 116 条检测按 `header.stamp` 全部配对，空/非空不一致 0，框坐标差 0 px；第 80、94、104 帧的 `detections` 分别为 1、0、1，图与检测的 `header.frame_id` 均为 `camera_optical_frame`。第 94 帧仍有检测消息，只是 `detections` 为空。
+
+### 任务二　参数配置
+
+`config` 指定参数文件，`profile` 选择 `debug`（默认）或 `competition`。启动前由 `ball_vision.config.validate_config` 校验：
+
+- 两种 profile 都拒绝文件缺失、YAML 解析失败、节点名不是 `detector`、未知参数、类型错误和越界值。
+- `debug` 允许只写部分参数，缺省项使用包内默认值；检测阈值可在运行时修改。
+- `competition` 要求五个检测参数全部显式给出；启动后检测阈值参数只读。
+
+```bash
+# 调试：显式合法值的部分覆盖，其余使用默认值
+ros2 launch ball_vision ball_pipeline.launch.py video:="$PWD/assets/clip_a.mp4" \
+  config:="$PWD/cases/params/explicit_default.yaml" profile:=debug
+# 比赛：完整配置，运行时阈值只读
+ros2 launch ball_vision ball_pipeline.launch.py video:="$PWD/assets/clip_a.mp4" \
+  config:="$PWD/ros2_ws/src/ball_vision/config/competition.yaml" profile:=competition
+# 运行中修改调试阈值
+ros2 param set /detector minimum_fill 1.0
+```
+
+验收：`minimum_fill=0.58` 时第 80 帧 `detections=1`（中心 108,82，60×60）；运行时改为 `1.0` 后同一帧 `detections=0`。`wrong_node.yaml`、`wrong_type.yaml` 以及比赛模式下缺参的 `explicit_default.yaml` 均在启动前退出。
