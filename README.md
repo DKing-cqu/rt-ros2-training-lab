@@ -115,3 +115,23 @@ ros2 param set /detector minimum_fill 1.0
 ```
 
 验收：`minimum_fill=0.58` 时第 80 帧 `detections=1`（中心 108,82，60×60）；运行时改为 `1.0` 后同一帧 `detections=0`。`wrong_node.yaml`、`wrong_type.yaml` 以及比赛模式下缺参的 `explicit_default.yaml` 均在启动前退出。
+
+### 任务三　保存快照与复查录像
+
+预览节点新增 `/preview/save_snapshot`（`std_srvs/srv/Trigger`），把最近一帧带标注的 `/ball/debug_image` 写入 `snapshot_dir`（默认 `runs/snapshots/`）；成功响应的 `message` 给出绝对路径，没有缓存图像时返回 `success=false`。
+
+```bash
+ros2 launch ball_vision ball_pipeline.launch.py video:="$PWD/assets/clip_a.mp4" \
+  paused:=true snapshot_input:=true review:=true
+
+# 尚未取消暂停：无帧失败
+ros2 service call /preview/save_snapshot std_srvs/srv/Trigger "{}"
+# 生成画面后：保存标注图
+ros2 param set /video_source paused false
+ros2 service call /preview/save_snapshot std_srvs/srv/Trigger "{}"
+
+ros2 run ball_vision review_client "$PWD/assets/reference_bag" --start-frame 75 --frame-count 30
+ros2 run ball_vision review_client "$PWD/assets/reference_bag" --start-frame 15 --frame-count 90 --cancel-after 0.5
+```
+
+验收：无帧时 `success=False` 并提示先取消暂停；有帧时 `success=True` 并报告 `runs/snapshots/snapshot_<stamp>.png`（本次为第 79 帧，416×300，含绿色检测圈）。动作请求 30 帧终态 `SUCCEEDED`，`frames=30; detections=6`；取消用例终态 `CANCELED`，只统计已处理帧（本次 `frames=22; detections=0`）。

@@ -45,7 +45,8 @@ def launch_setup(context):
         Node(package="ball_vision", executable="preview", output="screen",
              parameters=[{"valid_age_ms": arg("valid_age_ms", float), "trace_dir": trace_dir,
                           "use_live_age": arg("use_live_age", bool),
-                          "snapshot_input": arg("snapshot_input", bool)}]),
+                          "snapshot_input": arg("snapshot_input", bool),
+                          "snapshot_dir": arg("snapshot_dir", str)}]),
         Node(package="ball_vision", executable="review", output="screen",
              condition=IfCondition(LaunchConfiguration("review"))),
     ]
@@ -59,7 +60,7 @@ def generate_launch_description():
         "paused": "false", "loop": "true", "fps": "30.0", "trace_dir": "",
         "subscription_depth": "10", "pending_policy": "inline", "simulated_delay_ms": "0",
         "valid_age_ms": "100.0", "use_live_age": "true",
-        "snapshot_input": "false", "review": "false",
+        "snapshot_input": "false", "snapshot_dir": "runs/snapshots", "review": "false",
     }
     return LaunchDescription([
         *[DeclareLaunchArgument(key, default_value=value) for key, value in args.items()],
