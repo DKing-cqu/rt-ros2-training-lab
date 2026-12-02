@@ -1,5 +1,24 @@
 # ROS 2 基础练习
 
+## 我的提交（main）
+
+四题均已完成并实测，提交链：`35fa972`（任务一）→ `8377d25`（任务二）→ `7827977`（任务三）→ `c7a5bca`（任务四）。复跑命令与明细见文末 **复跑命令与验收明细**。
+
+| 任务 | 关键验收结果 |
+| --- | --- |
+| 一　录包换源 | 116 条原图与 116 条检测全部按 `header.stamp` 配对；帧 80/94/104 的 `detections` 为 1/0/1 |
+| 二　参数配置 | debug 允许部分覆盖并运行改参；competition 要求全量参数且阈值只读；第 80 帧改参后 1→0 |
+| 三　快照与复查 | 无帧 `success=false`；有帧保存 416×300 标注图；动作 30 帧 `SUCCEEDED`，取消 `CANCELED` |
+| 四　实时性与复盘 | latest 76/76 有效，P95 85.03 ms；B 片段 66/66，P95 84.77 ms；原图缺录 0 |
+
+![任务一验收帧：80、94、104](submission/task01-frames.png)
+
+![任务三保存的标注图](submission/task03-snapshot.png)
+
+---
+
+## 题目说明
+
 配合 RT 视觉组 《ROS 2 基础》 使用。四题共用一个工作空间，各自从下列起点复跑。实验产物放在 `runs/`，提交的配置、代码和验收摘要按题号整理。
 
 ## 从干净工作空间开始
@@ -76,7 +95,7 @@ python3 ros2_ws/scripts/benchmark.py assets/clip_a.mp4 runs/task04_a_fifo --poli
 
 节点框架源于 RT 视觉组 [篮球检测 ROS 2 示范](https://github.com/Ecrypted-Data/rt-basketball-output-lab/tree/bf48abf5de2e0d5f32d2bb0fd86c30b7080580d9/ros2_ws)。本仓库使用另两段录像和相应的起始配置。
 
-## 提交入口（个人）
+## 复跑命令与验收明细
 
 ### 任务一　录包输入
 
