@@ -11,9 +11,11 @@
 | 三　快照与复查 | 无帧 `success=false`；有帧保存 416×300 标注图；动作 30 帧 `SUCCEEDED`，取消 `CANCELED` |
 | 四　实时性与复盘 | latest 76/76 有效，P95 85.03 ms；B 片段 66/66，P95 84.77 ms；原图缺录 0 |
 
-![任务一验收帧：80、94、104](submission/task01-frames.png)
+![任务一验收帧：80、94、104](submission/task01/frames_80_94_104.png)
 
-![任务三保存的标注图](submission/task03-snapshot.png)
+![任务三保存的标注图](submission/task03/snapshot_1796172158827320588.png)
+
+完整日志、图、结果表见 **[submission/](submission/README.md)**。
 
 ---
 
